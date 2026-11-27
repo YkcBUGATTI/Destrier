@@ -1,0 +1,966 @@
+/* ==========================================================================
+   Bugatti Destrier · V2 Borderless Full-Bleed Cinema Sections (Divo-Grade)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. #hero · Centered Monumental 100svh Opening
+   -------------------------------------------------------------------------- */
+.hero {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  min-height: 500px;
+  max-height: 1080px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  text-align: center;
+  padding: 0 var(--gutter) clamp(38px, 8.5svh, 100px);
+  overflow: hidden;
+  background: #05070B;
+}
+
+.hero__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 48%;
+}
+
+.hero__veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(5, 7, 11, 0.34) 0%,
+    rgba(5, 7, 11, 0) 32%,
+    rgba(5, 7, 11, 0.38) 60%,
+    rgba(5, 7, 11, 0.94) 100%
+  );
+  pointer-events: none;
+}
+
+.hero__lockup {
+  position: relative;
+  z-index: 2;
+  max-width: 1120px;
+}
+
+.hero__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(3rem, min(10vw, 14svh), 9.4rem);
+  line-height: 0.94;
+  letter-spacing: 0.16em;
+  text-indent: 0.16em;
+  color: #FFFFFF;
+}
+
+.hero__sub {
+  margin-top: clamp(10px, 1.8svh, 20px);
+  font-size: clamp(0.88rem, min(1.25vw, 2.2svh), 1.15rem);
+  letter-spacing: 0.22em;
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.hero__cue {
+  display: inline-block;
+  margin-top: clamp(14px, 2.4svh, 28px);
+  width: 1px;
+  height: clamp(24px, 4svh, 36px);
+  background: rgba(255, 255, 255, 0.28);
+  position: relative;
+  overflow: hidden;
+}
+
+.hero__cue::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #FFFFFF;
+  transform: translateY(-100%);
+  animation: cueDrop 2s var(--ease-smooth) infinite;
+}
+
+@keyframes cueDrop {
+  0% { transform: translateY(-100%); }
+  60% { transform: translateY(0%); }
+  100% { transform: translateY(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__cue::after {
+    animation: none;
+    transform: translateY(0);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   2. #manifesto · Scroll-Lit Statement, Triad, Lineage Hairlines & Full-Bleed
+   -------------------------------------------------------------------------- */
+.manifesto-intro {
+  padding-block: clamp(92px, 13.5vh, 172px);
+  background: #05070B;
+  text-align: center;
+}
+
+.manifesto__statement {
+  max-width: 1020px;
+  margin-inline: auto;
+  font-family: var(--font-display);
+  font-size: clamp(1.36rem, 2.75vw, 2.5rem);
+  line-height: 1.52;
+  letter-spacing: 0.03em;
+  color: rgba(255, 255, 255, 0.22);
+}
+
+.manifesto__line {
+  display: block;
+  transition: color 0.7s ease;
+}
+
+.manifesto__line.is-lit {
+  color: #FFFFFF;
+}
+
+.manifesto__triad {
+  margin-top: clamp(54px, 8vh, 104px);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+  max-width: 960px;
+  margin-inline: auto;
+}
+
+.triad-item b {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 5vw, 4.4rem);
+  font-weight: 400;
+  line-height: 1;
+  color: #FFFFFF;
+}
+
+.triad-item span {
+  display: block;
+  margin-top: 10px;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  color: var(--ink-light-muted);
+}
+
+.lineage-cols {
+  margin-top: clamp(54px, 8vh, 96px);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--line-dark);
+  text-align: left;
+}
+
+.lineage-col {
+  padding: 24px 24px 12px 0;
+  border-right: 1px solid var(--line-dark);
+  opacity: 0.56;
+  cursor: pointer;
+  transition: opacity 0.3s ease;
+}
+
+.lineage-col:not(:first-child) {
+  padding-left: 24px;
+}
+
+.lineage-col:last-child {
+  border-right: none;
+  padding-right: 0;
+}
+
+.lineage-col:hover,
+.lineage-col.is-active {
+  opacity: 1;
+}
+
+.lineage-col__meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: var(--sapphire);
+}
+
+.lineage-col h3 {
+  margin-top: 10px;
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 1.9vw, 1.65rem);
+  font-weight: 400;
+  color: #FFFFFF;
+}
+
+.lineage-col p {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--ink-light-dim);
+}
+
+.fullbleed-photo {
+  position: relative;
+  width: 100%;
+  height: clamp(440px, 82svh, 860px);
+  overflow: hidden;
+  background: #05070B;
+}
+
+.fullbleed-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 56%;
+}
+
+.fullbleed-photo__cap {
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: clamp(28px, 5vh, 56px);
+  z-index: 3;
+  max-width: 620px;
+}
+
+.fullbleed-photo__cap h2,
+.fullbleed-photo__cap h3 {
+  color: #FFFFFF;
+}
+
+.fullbleed-photo__cap .sec-sub {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+/* --------------------------------------------------------------------------
+   Reusable 100vw Cinema Stages, Underline Stage Tabs & Edge Diptychs
+   -------------------------------------------------------------------------- */
+.cinema-stage {
+  position: relative;
+  width: 100%;
+  height: clamp(460px, 86svh, 900px);
+  overflow: hidden;
+  background: #05070B;
+  display: flex;
+  align-items: flex-end;
+}
+
+.cinema-stage__media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cinema-stage__layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.65s ease;
+  pointer-events: none;
+}
+
+.cinema-stage__layer.is-active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.cinema-stage__layer img,
+.cinema-stage__layer video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cinema-stage__veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(5, 7, 11, 0.26) 0%,
+    rgba(5, 7, 11, 0) 34%,
+    rgba(5, 7, 11, 0.22) 64%,
+    rgba(5, 7, 11, 0.92) 100%
+  );
+  pointer-events: none;
+  z-index: 2;
+}
+
+.cinema-stage__content {
+  position: relative;
+  z-index: 3;
+  width: min(var(--wrap-max), calc(100% - 2 * var(--gutter)));
+  margin-inline: auto;
+  padding-bottom: clamp(32px, 5.5svh, 76px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px 36px;
+}
+
+.cinema-stage__copy {
+  max-width: 660px;
+}
+
+.cinema-stage .sec-heading {
+  color: #FFFFFF;
+}
+
+.cinema-stage .sec-sub {
+  color: rgba(255, 255, 255, 0.80);
+}
+
+/* Borderless Underline Tabs */
+.stage-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.stage-tab {
+  position: relative;
+  padding: 10px 0;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.56);
+  transition: color 0.25s ease;
+}
+
+.stage-tab::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.5px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s var(--ease-cinema);
+}
+
+.stage-tab:hover {
+  color: rgba(255, 255, 255, 0.90);
+}
+
+.stage-tab.is-active {
+  color: #FFFFFF;
+}
+
+.stage-tab.is-active::after {
+  transform: scaleX(1);
+}
+
+.edge-diptych {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+  background: #05070B;
+  position: relative;
+}
+
+.edge-diptych--sapphire::after,
+.edge-diptych--ambre::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  opacity: 0.72;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.edge-diptych--sapphire::after {
+  background: var(--sapphire);
+}
+
+.edge-diptych--ambre::after {
+  background: var(--ambre);
+}
+
+.diptych-pane {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  min-height: 340px;
+  overflow: hidden;
+  background: #0B0E15;
+}
+
+.diptych-pane img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.9s var(--ease-cinema);
+}
+
+.diptych-pane:hover img {
+  transform: scale(1.03);
+}
+
+.diptych-pane__veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(5, 7, 11, 0) 42%, rgba(5, 7, 11, 0.88) 100%);
+  pointer-events: none;
+}
+
+.diptych-pane__text {
+  position: absolute;
+  left: clamp(24px, 3.5vw, 48px);
+  right: clamp(24px, 3.5vw, 48px);
+  bottom: clamp(24px, 3.5vw, 44px);
+  z-index: 2;
+}
+
+.diptych-pane__text h3 {
+  font-family: var(--font-display);
+  font-size: clamp(1.32rem, 2.1vw, 1.9rem);
+  font-weight: 400;
+  color: #FFFFFF;
+}
+
+.diptych-pane__text p {
+  margin-top: 8px;
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.78);
+  max-width: 34em;
+}
+
+/* --------------------------------------------------------------------------
+   3. #proportion · 100vw Interactive 1.00 m Side Profile & Focus Pins
+   -------------------------------------------------------------------------- */
+.cinema-stage--proportion {
+  height: clamp(500px, 90svh, 900px);
+  background: #05070B;
+}
+
+.proportion-canvas {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(100%, calc(90svh * 1.6));
+  aspect-ratio: 16 / 10;
+}
+
+.proportion-canvas img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  -webkit-mask-image: radial-gradient(ellipse 96% 94% at 50% 50%, #000 74%, transparent 100%);
+  mask-image: radial-gradient(ellipse 96% 94% at 50% 50%, #000 74%, transparent 100%);
+}
+
+/* Pure CSS 1.00 m Hairline Datum (Zero SVG Car Outline) */
+.proportion-datum {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  z-index: 3;
+}
+
+.proportion-datum.is-visible {
+  opacity: 1;
+}
+
+.datum-roof {
+  position: absolute;
+  left: 9.5%;
+  right: 9.5%;
+  top: 31.5%;
+  height: 1px;
+  border-top: 1px dashed rgba(107, 148, 232, 0.78);
+}
+
+.datum-floor {
+  position: absolute;
+  left: 9.5%;
+  right: 9.5%;
+  top: 64.5%;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.datum-caliper {
+  position: absolute;
+  left: 11%;
+  top: 31.5%;
+  height: 33%;
+  width: 1px;
+  background: rgba(107, 148, 232, 0.85);
+}
+
+.datum-caliper::before,
+.datum-caliper::after {
+  content: '';
+  position: absolute;
+  left: -4px;
+  width: 9px;
+  height: 1px;
+  background: rgba(107, 148, 232, 0.9);
+}
+
+.datum-caliper::before { top: 0; }
+.datum-caliper::after { bottom: 0; }
+
+.datum-label {
+  position: absolute;
+  left: 12.2%;
+  top: 28.4%;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: var(--sapphire);
+}
+
+.focus-pin {
+  position: absolute;
+  z-index: 5;
+  transform: translate(-50%, -50%);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.62);
+  background: rgba(5, 7, 11, 0.50);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #FFFFFF;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  display: grid;
+  place-items: center;
+  transition: transform 0.22s ease, background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease;
+}
+
+.focus-pin:hover,
+.focus-pin.is-active {
+  background: #FFFFFF;
+  border-color: #FFFFFF;
+  color: #05070B;
+  transform: translate(-50%, -50%) scale(1.12);
+}
+
+/* --------------------------------------------------------------------------
+   4. #turntable · Standalone Pure 360° Turntable (NO Progress Bar) + Night Stage
+   -------------------------------------------------------------------------- */
+.turntable-showcase {
+  padding-block: clamp(56px, 8vh, 96px);
+  background: #05070B;
+  text-align: center;
+}
+
+.turntable-showcase .sec-sub {
+  margin-inline: auto;
+}
+
+.turntable-frame {
+  position: relative;
+  width: min(1260px, 94vw);
+  aspect-ratio: 1080 / 680;
+  margin: clamp(24px, 3.8vh, 44px) auto 0;
+  overflow: hidden;
+  background: #05070B;
+}
+
+.turntable-frame video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 68%;
+  mix-blend-mode: lighten;
+  background: #05070B;
+  -webkit-mask-image: radial-gradient(ellipse 94% 92% at 50% 54%, #000 76%, transparent 100%);
+  mask-image: radial-gradient(ellipse 94% 92% at 50% 54%, #000 76%, transparent 100%);
+}
+
+.turntable-badge {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  color: rgba(255, 255, 255, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 6px 12px;
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   5. #gallery · Pure Museum White Spread (#FFFFFF)
+   -------------------------------------------------------------------------- */
+.light-gallery {
+  padding-block: clamp(80px, 11.5vh, 148px);
+  background: #FFFFFF;
+  color: #0B0D11;
+  text-align: center;
+}
+
+.light-gallery .sec-sub {
+  margin-inline: auto;
+}
+
+.portrait-spread {
+  margin: clamp(44px, 6.5vh, 76px) auto 0;
+  max-width: 1080px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(20px, 3vw, 44px);
+  text-align: left;
+}
+
+.portrait-card {
+  cursor: zoom-in;
+}
+
+.portrait-card__frame {
+  aspect-ratio: 4 / 4.7;
+  overflow: hidden;
+  background: #F3F4F6;
+}
+
+.portrait-card__frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.75s var(--ease-cinema);
+}
+
+.portrait-card:hover .portrait-card__frame img {
+  transform: scale(1.025);
+}
+
+.portrait-card__cap {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-light);
+  font-size: 14.5px;
+  line-height: 1.68;
+  color: var(--ink-dark-dim);
+}
+
+/* --------------------------------------------------------------------------
+   6. #archive · Single-Canvas Dark Sketch Atelier
+   -------------------------------------------------------------------------- */
+.sketch-atelier {
+  padding-block: clamp(76px, 11vh, 136px);
+  background: #05070B;
+  text-align: center;
+}
+
+.sketch-atelier .sec-sub {
+  margin-inline: auto;
+}
+
+.sketch-atelier__nav {
+  margin-top: clamp(28px, 4.5vh, 44px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(20px, 3vw, 40px);
+}
+
+.sketch-canvas-wrap {
+  position: relative;
+  width: min(1120px, 100%);
+  margin: clamp(24px, 3.8vh, 40px) auto 0;
+  aspect-ratio: 16 / 10;
+  cursor: zoom-in;
+  overflow: hidden;
+  background: #05070B;
+}
+
+.sketch-canvas-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: lighten;
+  -webkit-mask-image: radial-gradient(ellipse 95% 92% at 50% 50%, #000 76%, transparent 100%);
+  mask-image: radial-gradient(ellipse 95% 92% at 50% 50%, #000 76%, transparent 100%);
+  transition: transform 0.65s var(--ease-cinema);
+}
+
+.sketch-canvas-wrap:hover img {
+  transform: scale(1.02);
+}
+
+.sketch-caption {
+  margin: 20px auto 0;
+  max-width: 680px;
+}
+
+.sketch-caption h3 {
+  font-family: var(--font-display);
+  font-size: clamp(1.22rem, 1.9vw, 1.62rem);
+  font-weight: 400;
+  color: #FFFFFF;
+}
+
+.sketch-caption p {
+  margin-top: 8px;
+  font-size: 14.5px;
+  color: var(--ink-light-dim);
+}
+
+/* --------------------------------------------------------------------------
+   7. #atelier · Quote Band
+   -------------------------------------------------------------------------- */
+.quote-band {
+  padding-block: clamp(72px, 10vh, 118px);
+  background: #05070B;
+}
+
+/* --------------------------------------------------------------------------
+   8. #specs · Hairline Spec Ledger & Epilogue
+   -------------------------------------------------------------------------- */
+.specs-wrap {
+  padding-block: clamp(76px, 11vh, 136px);
+  background: #05070B;
+}
+
+.specs-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px 36px;
+}
+
+.ledger-grid {
+  margin-top: 32px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 clamp(28px, 4vw, 64px);
+  border-top: 1px solid var(--line-dark);
+}
+
+.ledger-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line-dark);
+}
+
+.ledger-item[hidden] {
+  display: none;
+}
+
+.ledger-item span {
+  font-size: 14px;
+  color: var(--ink-light-dim);
+}
+
+.ledger-item b {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 400;
+  color: #FFFFFF;
+  text-align: right;
+}
+
+.epilogue-stage {
+  position: relative;
+  width: 100%;
+  height: clamp(440px, 80svh, 820px);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: #05070B;
+}
+
+.epilogue-stage img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.72;
+}
+
+.epilogue-stage__veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #05070B 0%, rgba(5, 7, 11, 0.42) 45%, rgba(5, 7, 11, 0.90) 100%);
+  pointer-events: none;
+}
+
+.epilogue-stage__inner {
+  position: relative;
+  z-index: 2;
+  padding-inline: var(--gutter);
+  max-width: 780px;
+}
+
+.epilogue-actions {
+  margin-top: 32px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+}
+
+.official-btn {
+  padding: 12px 26px;
+  border: 1px solid #FFFFFF;
+  background: #FFFFFF;
+  color: #05070B;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.official-btn:hover {
+  background: transparent;
+  color: #FFFFFF;
+}
+
+.official-btn--outline {
+  background: transparent;
+  color: #FFFFFF;
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.official-btn--outline:hover {
+  border-color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* --------------------------------------------------------------------------
+   Ultra-Minimal Footer
+   -------------------------------------------------------------------------- */
+.site-footer {
+  padding-block: clamp(44px, 6vh, 72px) clamp(32px, 5vh, 52px);
+  background: #05070B;
+  border-top: 1px solid var(--line-dark);
+}
+
+.footer-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--line-dark);
+}
+
+.portal-bar {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  letter-spacing: 0.16em;
+  color: #FFFFFF;
+  transition: color 0.2s ease;
+}
+
+.portal-bar:hover {
+  color: var(--sapphire);
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 22px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  color: var(--ink-light-dim);
+}
+
+.footer-links a:hover {
+  color: #FFFFFF;
+}
+
+.footer-bottom {
+  margin-top: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px 24px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--ink-light-muted);
+}
+
+.footer-bottom a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive Breakpoints (Mobile 390x844 Zero Overflow)
+   -------------------------------------------------------------------------- */
+@media (max-width: 960px) {
+  .manifesto__triad,
+  .lineage-cols,
+  .edge-diptych,
+  .portrait-spread,
+  .ledger-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .lineage-col {
+    border-right: none;
+    border-bottom: 1px solid var(--line-dark);
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .lineage-col:last-child {
+    border-bottom: none;
+  }
+
+  .edge-diptych--sapphire::after,
+  .edge-diptych--ambre::after {
+    display: none;
+  }
+
+  .cinema-stage--proportion {
+    height: auto;
+    min-height: 540px;
+    padding-top: var(--header-h);
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+
+  .proportion-canvas {
+    position: relative;
+    top: auto;
+    left: auto;
+    transform: none;
+    width: 100%;
+  }
+
+  .cinema-stage--proportion .cinema-stage__veil {
+    display: none;
+  }
+
+  .cinema-stage--proportion .cinema-stage__content {
+    padding-top: 20px;
+  }
+
+  .datum-label {
+    font-size: 9.5px;
+  }
+}

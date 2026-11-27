@@ -1,304 +1,242 @@
-/* BOLIDE — v5 交互 */
+/* ==========================================================================
+   Bugatti Destrier · V2 Preloader, Dual-Polarity Header, Manifesto & Media
+   ========================================================================== */
 (function () {
   'use strict';
 
-  var nav = document.getElementById('nav');
-  var menuBtn = document.getElementById('menuBtn');
-  var menuOverlay = document.getElementById('menuOverlay');
-  var menuNav = document.querySelector('.menu-overlay__nav');
-  var navNow = document.getElementById('navNow');
-  var navBar = document.getElementById('navBar');
-  var sg = document.querySelector('.scroll-gauge');
-  var sgBar = sg ? sg.querySelector('.sg__bar') : null;
-  var sgNum = sg ? sg.querySelector('.sg__num') : null;
-  var SG_LEN = 119.4;
-  var isEN = (document.documentElement.lang || '').toLowerCase() === 'en';
+  var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* 章节名映射（tourbillon 同款结构，适配 destrier 6 章） */
-  var sectionNames = isEN ? {
-    ch01: 'Origin', ch02: 'Form', ch03: 'Design',
-    ch04: 'Colour', ch05: 'Interior', ch06: 'Heart'
-  } : {
-    ch01: '起源', ch02: '形态', ch03: '设计',
-    ch04: '漆色', ch05: '内饰', ch06: '心脏'
-  };
-
-  /* 构建章节菜单（编号从 01 开始） */
-  var navSections = Array.prototype.slice.call(document.querySelectorAll('.chapter-break[id]'));
-  var navItems = [];
-  navSections.forEach(function (s, i) {
-    var name = sectionNames[s.id] || s.id;
-    var idx = String(i + 1).padStart(2, '0');
-    if (menuNav) {
-      var a = document.createElement('a');
-      a.href = '#' + s.id;
-      a.innerHTML = '<span class="idx">' + idx + '</span>' + name;
-      menuNav.appendChild(a);
-      navItems.push(a);
-    }
-  });
-
-  /* 章节高亮：当前章节 → navNow 文字 */
-  var sectionIO = ('IntersectionObserver' in window) ? new IntersectionObserver(function (entries) {
-    entries.forEach(function (en) {
-      if (!en.isIntersecting) return;
-      var id = en.target.id;
-      navItems.forEach(function (a) {
-        a.classList.toggle('is-active', a.getAttribute('href') === '#' + id);
-      });
-      var brand = document.querySelector('.nav__brand');
-      var langWrap = document.querySelector('.nav__lang');
-      if (navNow) {
-        if (id === 'hero') {
-          navNow.style.opacity = '0';
-          navNow.style.pointerEvents = 'none';
-          if (brand) brand.classList.add('is-hidden');
-          if (langWrap) langWrap.classList.add('is-hidden');
-        } else {
-          navNow.style.opacity = '1';
-          navNow.style.pointerEvents = 'auto';
-          if (brand) brand.classList.remove('is-hidden');
-          if (langWrap) langWrap.classList.remove('is-hidden');
-          var idx = navSections.indexOf(en.target) + 1;
-          navNow.innerHTML = '<b>' + String(idx).padStart(2, '0') + '</b> · ' + (sectionNames[id] || id);
-        }
-      }
-    });
-  }, { rootMargin: '-35% 0px -60% 0px' }) : null;
-
-  var allSections = [document.getElementById('hero')].concat(navSections);
-  allSections.forEach(function (s) { if (s && sectionIO) sectionIO.observe(s); });
-
-  /* 菜单开关（tourbillon 同款） */
-  if (menuBtn && menuOverlay) {
-    menuBtn.addEventListener('click', function () {
-      var open = menuOverlay.classList.toggle('is-open');
-      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      document.body.style.overflow = open ? 'hidden' : '';
-    });
-    menuOverlay.addEventListener('click', function (e) {
-      if (e.target.tagName === 'A' || e.target === menuOverlay) {
-        menuOverlay.classList.remove('is-open');
-        menuBtn.setAttribute('aria-expanded', 'false');
-        document.body.style.overflow = '';
-      }
-    });
-  }
-
-  /* 滚动：nav 底色 + 进度条 + 表盘 */
-  var onScroll = function () {
-    var y = window.scrollY || window.pageYOffset;
-    var docH = document.documentElement.scrollHeight - window.innerHeight;
-    var p = docH > 0 ? y / docH : 0;
-    if (nav) nav.classList.toggle('is-solid', y > 40);
-    if (navBar) navBar.style.width = (p * 100).toFixed(1) + '%';
-    if (sg) {
-      sg.classList.toggle('is-on', y > window.innerHeight * 0.7);
-      if (sgBar) sgBar.style.strokeDashoffset = String(SG_LEN * (1 - p));
-      if (sgNum) sgNum.textContent = String(Math.round(p * 100)).padStart(2, '0');
-    }
-  };
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
-
-  /* 数字滚动计数 */
-  var countUp = function (n) {
-    if (n.dataset.done) return;
-    n.dataset.done = '1';
-    var target = parseInt(n.dataset.count, 10);
-    var dur = 1400;
-    var t0 = null;
-    var fmt = function (v) {
-      return v.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-    };
-    var step = function (ts) {
-      if (!t0) t0 = ts;
-      var p = Math.min((ts - t0) / dur, 1);
-      var eased = 1 - Math.pow(1 - p, 3);
-      n.textContent = fmt(Math.round(target * eased));
-      if (p < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  };
-  var runAnim = function (el) {
-    el.classList.add('is-run');
-    el.classList.add('is-in');
-    if (el.matches && el.matches('[data-count]')) { countUp(el); return; }
-    /* 数字滚动计数 */
-    el.querySelectorAll('[data-count]').forEach(countUp);
-  };
-  var io = ('IntersectionObserver' in window) ? new IntersectionObserver(function (entries) {
-    entries.forEach(function (en) {
-      if (en.isIntersecting) {
-        runAnim(en.target);
-        io.unobserve(en.target);
-      }
-    });
-  }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' }) : null;
-
-  var animTargets = document.querySelectorAll('.reveal, .perf__bar, .scale2__col, .bignums, [data-count]');
-  /* 调试/验证模式：?plain=1 时不做渐显动画，全部立即显示 */
-  if (/[?&]plain=1/.test(location.search)) {
-    animTargets.forEach(function (el) { runAnim(el); });
-    /* ?shot=ch03 即时定位（验证用，避免 smooth scroll 干扰） */
-    var sm = location.search.match(/[?&]shot=([\w]+)/);
-    if (sm) {
-      var sel = document.getElementById(sm[1]);
-      if (sel) {
-        document.documentElement.style.scrollBehavior = 'auto';
-        document.documentElement.scrollTop = sel.offsetTop;
-        document.body.scrollTop = sel.offsetTop;
-      }
-    }
-  } else {
-  /* 兜底：已在视口内的元素立即显示（锚点直达 / 快速跳转 / 无 IO 环境） */
-  var showInView = function () {
-    var vh = window.innerHeight || document.documentElement.clientHeight;
-    var sy = window.pageYOffset || document.documentElement.scrollTop || 0;
-    animTargets.forEach(function (el) {
-      if (el.classList.contains('is-in')) return;
-      var r = el.getBoundingClientRect();
-      if (r.top < vh * 0.94 && r.bottom > 0) runAnim(el);
-    });
-  };
-  if (io) {
-    animTargets.forEach(function (el) { io.observe(el); });
-    window.addEventListener('scroll', showInView, { passive: true });
-    window.addEventListener('resize', showInView, { passive: true });
-    showInView();
-  } else {
-    animTargets.forEach(function (el) { runAnim(el); });
-  }
-  }
-
-  /* W16 热点探索 */
-  var hotspots = document.querySelectorAll('.hotspot');
-  var isTouch = window.matchMedia('(hover: none)').matches;
-  hotspots.forEach(function (hs, i) {
-    if (!isTouch) {
-      hs.addEventListener('mouseenter', function () { hs.classList.add('is-active'); });
-      hs.addEventListener('mouseleave', function () { hs.classList.remove('is-active'); });
+  /* 1. 1px Sapphire Spine Preloader */
+  var preloader = document.getElementById('preloader');
+  if (preloader) {
+    if (prefersReduced) {
+      preloader.classList.add('is-done');
     } else {
-      hs.addEventListener('click', function () {
-        var was = hs.classList.contains('is-active');
-        hotspots.forEach(function (h) { h.classList.remove('is-active'); });
-        if (!was) hs.classList.add('is-active');
+      requestAnimationFrame(function () {
+        preloader.classList.add('is-sweeping');
       });
+      var closePre = function () { preloader.classList.add('is-done'); };
+      setTimeout(closePre, 440);
+      preloader.addEventListener('click', closePre);
+    }
+  }
+
+  /* 2. Dual-Polarity Minimal Floating Header */
+  var header = document.getElementById('siteHeader');
+  var lightSections = Array.prototype.slice.call(document.querySelectorAll('[data-theme="light"]'));
+  function syncHeader() {
+    if (!header) return;
+    var sy = window.scrollY || window.pageYOffset;
+    var scrolled = sy > 40;
+    header.classList.toggle('is-scrolled', scrolled);
+    if (!scrolled) {
+      header.classList.remove('is-light-bar');
+      return;
+    }
+    var probeY = 36;
+    var onLight = lightSections.some(function (sec) {
+      var r = sec.getBoundingClientRect();
+      return r.top <= probeY && r.bottom > probeY;
+    });
+    header.classList.toggle('is-light-bar', onLight);
+  }
+  window.addEventListener('scroll', syncHeader, { passive: true });
+  syncHeader();
+
+  /* 3. Scroll-Illuminated Manifesto Lines */
+  var lines = Array.prototype.slice.call(document.querySelectorAll('.manifesto__line'));
+  function syncManifesto() {
+    if (!lines.length) return;
+    var triggerY = window.innerHeight * 0.82;
+    lines.forEach(function (line) {
+      var r = line.getBoundingClientRect();
+      line.classList.toggle('is-lit', r.top < triggerY);
+    });
+  }
+  window.addEventListener('scroll', syncManifesto, { passive: true });
+  syncManifesto();
+
+  /* 4. Fullscreen Index Overlay */
+  var menuBtn = document.getElementById('menuBtn');
+  var overlay = document.getElementById('indexOverlay');
+  var closeBtn = document.getElementById('closeMenuBtn');
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('.index-link'));
+
+  function setMenu(open) {
+    if (!overlay || !menuBtn) return;
+    overlay.classList.toggle('is-open', open);
+    if (open) {
+      overlay.removeAttribute('hidden');
+      if (closeBtn) closeBtn.focus();
+    } else {
+      overlay.setAttribute('hidden', '');
+    }
+    menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  if (menuBtn) {
+    menuBtn.addEventListener('click', function () {
+      setMenu(!(overlay && overlay.classList.contains('is-open')));
+    });
+  }
+  if (closeBtn) closeBtn.addEventListener('click', function () { setMenu(false); if (menuBtn) menuBtn.focus(); });
+  navLinks.forEach(function (l) { l.addEventListener('click', function () { setMenu(false); }); });
+
+  /* 5. Lightbox Modal for Sketches & Museum Prints */
+  var lightbox = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lightboxImg');
+  var lbCap = document.getElementById('lightboxCap');
+  var lbClose = document.getElementById('lightboxClose');
+
+  function openLightbox(src, alt, cap) {
+    if (!lightbox || !lbImg) return;
+    lbImg.src = src;
+    lbImg.alt = alt || '';
+    if (lbCap) lbCap.textContent = cap || '';
+    lightbox.removeAttribute('hidden');
+    requestAnimationFrame(function () { lightbox.classList.add('is-open'); });
+    if (lbClose) lbClose.focus();
+  }
+
+  function closeLightbox() {
+    if (!lightbox) return;
+    lightbox.classList.remove('is-open');
+    lightbox.setAttribute('hidden', '');
+  }
+
+  document.addEventListener('click', function (ev) {
+    var trigger = ev.target.closest ? ev.target.closest('[data-lightbox]') : null;
+    if (trigger) {
+      var img = trigger.querySelector('img');
+      var src = trigger.getAttribute('data-lightbox-src') || (img && img.getAttribute('src'));
+      var alt = trigger.getAttribute('data-lightbox-alt') || (img && img.getAttribute('alt')) || '';
+      var cap = trigger.getAttribute('data-lightbox-cap') || '';
+      if (src) openLightbox(src, alt, cap);
     }
   });
 
-  /* 草图轮播 */
-  var slider = document.getElementById('sketchSlider');
-  if (slider) {
-    var imgs = slider.querySelectorAll('.slider__stage img');
-    var cur = 0;
-    var capLabel = document.getElementById('sketchCapLabel');
-    var capText = document.getElementById('sketchCapText');
-    var curNo = document.getElementById('sketchCur');
-    var showSlide = function (i) {
-      cur = (i + imgs.length) % imgs.length;
-      imgs.forEach(function (im, k) { im.classList.toggle('is-on', k === cur); });
-      if (capLabel) capLabel.textContent = 'Sketch · 0' + (cur + 1);
-      if (capText) capText.textContent = imgs[cur].dataset.cap || '';
-      if (curNo) curNo.textContent = '0' + (cur + 1);
-    };
-    var prev = document.getElementById('sketchPrev');
-    var next = document.getElementById('sketchNext');
-    if (prev) prev.addEventListener('click', function () { showSlide(cur - 1); });
-    if (next) next.addEventListener('click', function () { showSlide(cur + 1); });
-    /* 键盘左右键 */
-    slider.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowLeft') { showSlide(cur - 1); e.preventDefault(); }
-      if (e.key === 'ArrowRight') { showSlide(cur + 1); e.preventDefault(); }
-    });
-    showSlide(0);
-  }
-
-  /* 规格 tab */
-  var tabsBox = document.getElementById('specsTabs');
-  if (tabsBox) {
-    var tabBtns = tabsBox.querySelectorAll('.specs-tabs__btn');
-    var tabPanels = tabsBox.querySelectorAll('.specs-tabs__panel');
-    tabBtns.forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var t = btn.dataset.tab;
-        tabBtns.forEach(function (b) { b.classList.toggle('is-on', b === btn); });
-        tabPanels.forEach(function (p) { p.classList.toggle('is-on', p.dataset.panel === t); });
-      });
+  if (lbClose) lbClose.addEventListener('click', closeLightbox);
+  if (lightbox) {
+    lightbox.addEventListener('click', function (ev) {
+      if (ev.target === lightbox) closeLightbox();
     });
   }
 
-  /* tourbillon 式：hero 内容随滚动上移 + 轻微缩小（首页动效） */
-  var heroContent = document.querySelector('.hero__content');
-  var heroScroll = document.querySelector('.hero__scroll');
-  var heroH = 0;
-  var heroOnScroll = function () {
-    var y = window.scrollY || window.pageYOffset;
-    if (!heroH) heroH = (document.querySelector('.hero') || document.body).offsetHeight;
-    if (y <= heroH) {
-      if (heroContent) {
-        heroContent.style.transform = 'translateY(' + (-y * 0.14).toFixed(1) + 'px) scale(' + (1 - y * 0.0007).toFixed(4) + ')';
-        heroContent.style.opacity = String(Math.max(0, 1 - y / (heroH * 0.7)));
-      }
-      if (heroScroll) {
-        heroScroll.style.opacity = String(Math.max(0, 1 - y / (heroH * 0.35)));
-      }
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      if (overlay && overlay.classList.contains('is-open')) setMenu(false);
+      if (lightbox && lightbox.classList.contains('is-open')) closeLightbox();
     }
-  };
-  window.addEventListener('scroll', heroOnScroll, { passive: true });
-  heroOnScroll();
+  });
 
-  /* tourbillon 式：卡片鼠标径向光（--mx/--my） */
-  var luxCards = document.querySelectorAll('.point, .hcard, .stat, .details__item, .legend');
-  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  if (luxCards.length && finePointer && !reduceMotion) {
-    luxCards.forEach(function (card) {
-      card.addEventListener('mousemove', function (e) {
-        var r = card.getBoundingClientRect();
-        card.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%');
-        card.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%');
-      });
+  /* 6. Smooth Reveals with Scroll Fallback */
+  var reveals = Array.prototype.slice.call(document.querySelectorAll('.reveal-fade'));
+  function revealVisible() {
+    var vh = window.innerHeight || 900;
+    reveals.forEach(function (el) {
+      if (el.classList.contains('is-in')) return;
+      if (el.getBoundingClientRect().top <= vh * 1.04) el.classList.add('is-in');
     });
   }
-
-  /* F80 式圆形仪表盘：圆环填充 + 数字滚动 */
-  var G_LEN = 527.8;
-  var gauges = document.querySelectorAll('.gauge');
-  if (gauges.length) {
-    var gaugeIO = ('IntersectionObserver' in window) ? new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (!en.isIntersecting) return;
-        gaugeIO.unobserve(en.target);
-        var g = en.target;
-        var target = parseFloat(g.getAttribute('data-gauge')) || 0;
-        var max = parseFloat(g.getAttribute('data-max')) || target;
-        var bar = g.querySelector('.gauge__bar');
-        var num = g.querySelector('figcaption b');
-        if (reduceMotion) {
-          if (bar) bar.style.strokeDashoffset = String(G_LEN * (1 - target / max));
-          if (num) num.textContent = target.toLocaleString('en-US');
-          return;
+  if (!prefersReduced && 'IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-in');
+          io.unobserve(entry.target);
         }
-        var dur = 2000, start = null;
-        function step(ts) {
-          if (!start) start = ts;
-          var t = Math.min((ts - start) / dur, 1);
-          var e = 1 - Math.pow(1 - t, 4);
-          if (bar) bar.style.strokeDashoffset = String(G_LEN * (1 - (target / max) * e));
-          if (num) num.textContent = Math.round(target * e).toLocaleString('en-US');
-          if (t < 1) requestAnimationFrame(step);
-        }
-        requestAnimationFrame(step);
       });
-    }, { threshold: 0.35 }) : null;
-    gauges.forEach(function (g) { if (gaugeIO) gaugeIO.observe(g); });
+    }, { rootMargin: '0px 0px -4% 0px', threshold: 0.02 });
+    reveals.forEach(function (el) { io.observe(el); });
+    window.addEventListener('scroll', revealVisible, { passive: true });
+    revealVisible();
+  } else {
+    reveals.forEach(function (el) { el.classList.add('is-in'); });
   }
 
-  /* PWA */
-  if (window.location.protocol === 'https:' && 'serviceWorker' in navigator) {
+  /* 7. Viewport-Aware Video Autoplay / Pause (deferred past load) */
+  function initVideos() {
+    var videos = Array.prototype.slice.call(document.querySelectorAll('video'));
+    if ('IntersectionObserver' in window && videos.length) {
+      var vio = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          var v = entry.target;
+          if (entry.isIntersecting) {
+            if (v.getAttribute('preload') === 'none') v.setAttribute('preload', 'metadata');
+            var p = v.play();
+            if (p && p.catch) p.catch(function () {});
+          } else {
+            v.pause();
+          }
+        });
+      }, { threshold: 0.08 });
+      videos.forEach(function (v) { vio.observe(v); });
+    }
+  }
+  if (document.readyState === 'complete') {
+    setTimeout(initVideos, 650);
+  } else {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js').catch(function () {});
-    });
+      setTimeout(initVideos, 650);
+    }, { once: true });
+  }
+
+  /* 8. Clamped Scroll Parallax (--px-y in [-14px, +14px]) */
+  var parallaxEls = Array.prototype.slice.call(document.querySelectorAll('[data-parallax]'));
+  if (!prefersReduced && parallaxEls.length) {
+    var pxPending = false;
+    var updateParallax = function () {
+      pxPending = false;
+      var vh = window.innerHeight || 900;
+      parallaxEls.forEach(function (el) {
+        var host = el.closest('section, .cinema-stage, .fullbleed-photo') || el.parentElement;
+        if (!host) return;
+        var rect = host.getBoundingClientRect();
+        if (rect.bottom < -60 || rect.top > vh + 60) return;
+        var progress = (rect.top + rect.height * 0.5 - vh * 0.5) / (vh + rect.height);
+        var shift = Math.max(-14, Math.min(14, progress * 24));
+        el.style.setProperty('--px-y', shift.toFixed(1) + 'px');
+      });
+    };
+    window.addEventListener('scroll', function () {
+      if (!pxPending) {
+        pxPending = true;
+        requestAnimationFrame(updateParallax);
+      }
+    }, { passive: true });
+    updateParallax();
+  }
+
+  /* 9. Crisp Fast Numeric Roll-Up (320ms) */
+  var countEls = Array.prototype.slice.call(document.querySelectorAll('[data-count]'));
+  if (!prefersReduced && countEls.length && 'IntersectionObserver' in window) {
+    var animateCount = function (el) {
+      var target = parseFloat(el.getAttribute('data-count'));
+      if (isNaN(target)) return;
+      var decimals = parseInt(el.getAttribute('data-decimals') || '0', 10);
+      var suffixHtml = el.getAttribute('data-suffix') || '';
+      var useComma = el.getAttribute('data-comma') === 'true';
+      var start = performance.now();
+      var dur = 320;
+      var frame = function (now) {
+        var t = Math.min(1, (now - start) / dur);
+        var eased = 1 - Math.pow(1 - t, 3);
+        var val = target * eased;
+        var str = decimals > 0 ? val.toFixed(decimals) : String(Math.round(val));
+        if (useComma && decimals === 0) str = Number(str).toLocaleString('en-US');
+        el.innerHTML = str + suffixHtml;
+        if (t < 1) requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    };
+    var cio = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          animateCount(entry.target);
+          cio.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.35 });
+    countEls.forEach(function (el) { cio.observe(el); });
   }
 })();
